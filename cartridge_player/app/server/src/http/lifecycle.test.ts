@@ -618,6 +618,68 @@ describe('asking about an item whose id is a URI', () => {
   })
 })
 
+describe('choosing the video app', () => {
+  it('stores no app unless one is chosen, so the cartridge follows the default', async () => {
+    const { ctx } = setup()
+    const app = buildServer(ctx, { requirePin: false })
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/cards',
+      payload: {
+        tag_uid: '04-00-00-10',
+        provider: 'fake',
+        content_type: 'movie',
+        external_id: 'fake-3',
+        title: 'Heat',
+      },
+    })
+    expect((response.json() as { card: Card }).card.video_app).toBeNull()
+    await app.close()
+  })
+
+  it('keeps a chosen app, and can be put back on the default', async () => {
+    const { ctx } = setup()
+    const app = buildServer(ctx, { requirePin: false })
+    const created = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/cards',
+        payload: {
+          tag_uid: '04-00-00-11',
+          provider: 'fake',
+          content_type: 'movie',
+          external_id: 'fake-4',
+          title: 'Ronin',
+          video_app: 'nuvio',
+        },
+      })
+    ).json() as { card: Card }
+    expect(created.card.video_app).toBe('nuvio')
+
+    const patched = (
+      await app.inject({
+        method: 'PATCH',
+        url: `/api/cards/${created.card.id}`,
+        payload: { video_app: null },
+      })
+    ).json() as { card: Card }
+    expect(patched.card.video_app).toBeNull()
+    await app.close()
+  })
+
+  it('rejects an app it does not know', async () => {
+    const { ctx } = setup()
+    const app = buildServer(ctx, { requirePin: false })
+    const response = await app.inject({
+      method: 'PUT',
+      url: '/api/settings',
+      payload: { video_app: 'netflix' },
+    })
+    expect(response.statusCode).toBe(400)
+    await app.close()
+  })
+})
+
 describe('shuffle and repeat defaults', () => {
   async function create(ctx: TestContext['ctx'], payload: Record<string, unknown>) {
     const app = buildServer(ctx, { requirePin: false })

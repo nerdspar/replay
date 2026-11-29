@@ -27,6 +27,7 @@ describe('settings', () => {
     expect(store.getSettings()).toEqual({
       id: 1,
       target_type: 'androidtv',
+      video_app: 'stremio',
       remote_entity: null,
       media_player_entity: null,
       home_first_enabled: true,

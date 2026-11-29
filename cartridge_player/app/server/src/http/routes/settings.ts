@@ -9,6 +9,7 @@ import { normalizePalette } from '../../core/reader-light.js'
 
 const putBody = z.object({
   target_type: z.string().min(1).optional(),
+  video_app: z.enum(['stremio', 'nuvio']).optional(),
   remote_entity: z.string().nullable().optional(),
   media_player_entity: z.string().nullable().optional(),
   home_first_enabled: z.boolean().optional(),

@@ -16,6 +16,55 @@ function fetchReturning(body: unknown, ok = true, status = 200) {
   ) as unknown as typeof fetch
 }
 
+// -- Which app the link is for ------------------------------------------------
+
+describe('buildLaunch for Nuvio', () => {
+  const provider = new StremioProvider()
+  const nuvio = settings({ video_app: 'nuvio' })
+
+  it('opens a movie on its Nuvio page', () => {
+    expect(provider.buildLaunch(card({ content_type: 'movie' }), nuvio)).toEqual({
+      kind: 'uri',
+      value: 'nuvio://detail/movie/tt0083658',
+    })
+  })
+
+  it('opens the show, whatever episode the cartridge is set to', () => {
+    // Nuvio has no episode link. One it rejected would land on its home screen.
+    const pinned = card({
+      content_type: 'series',
+      external_id: 'tt0903747',
+      season: 2,
+      episode: 5,
+      episode_mode: 'pinned',
+    })
+    expect(provider.buildLaunch(pinned, nuvio).value).toBe('nuvio://detail/series/tt0903747')
+  })
+
+  it('follows the household app when the cartridge names none', () => {
+    expect(provider.buildLaunch(card({ video_app: null }), nuvio).value).toMatch(/^nuvio:/)
+    expect(provider.buildLaunch(card({ video_app: null }), settings()).value).toMatch(
+      /^stremio:/,
+    )
+  })
+
+  it('lets a cartridge choose its own app over the household one', () => {
+    expect(provider.buildLaunch(card({ video_app: 'stremio' }), nuvio).value).toMatch(
+      /^stremio:/,
+    )
+    expect(provider.buildLaunch(card({ video_app: 'nuvio' }), settings()).value).toMatch(
+      /^nuvio:/,
+    )
+  })
+
+  it('escapes the id the same way', () => {
+    const c = card({ content_type: 'movie', external_id: 'kitsu:anime/42 x' })
+    expect(provider.buildLaunch(c, nuvio).value).toBe(
+      'nuvio://detail/movie/kitsu%3Aanime%2F42%20x',
+    )
+  })
+})
+
 // -- §6.3 URI construction ---------------------------------------------------
 
 describe('buildLaunch', () => {

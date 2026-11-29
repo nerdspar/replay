@@ -18,6 +18,7 @@ import type {
   MusicRemovalAction,
   RemovalAction,
   RepeatMode,
+  VideoApp,
   EpisodeMode,
   ScanEvent,
   Settings,
@@ -58,6 +59,7 @@ interface SettingsRow {
   removal_action: string
   music_player_entity: string | null
   music_removal_action: string
+  video_app: string
   music_shuffle_default: number
   music_repeat_default: string
   led_enabled: number
@@ -86,7 +88,9 @@ interface CardRow
     | 'radio_mode'
     | 'episode_mode'
     | 'repeat'
+    | 'video_app'
   > {
+  video_app: string | null
   episode_mode: string
   repeat: string
   content_type: string
@@ -101,6 +105,7 @@ function toSettings(row: SettingsRow): Settings {
   return {
     id: 1,
     target_type: row.target_type,
+    video_app: row.video_app as VideoApp,
     remote_entity: row.remote_entity,
     media_player_entity: row.media_player_entity,
     home_first_enabled: row.home_first_enabled !== 0,
@@ -140,6 +145,7 @@ function toCard(row: CardRow): Card {
     shuffle: row.shuffle !== 0,
     radio_mode: row.radio_mode !== 0,
     repeat: row.repeat as RepeatMode,
+    video_app: row.video_app as VideoApp | null,
     episode_mode: row.episode_mode as EpisodeMode,
   }
 }
@@ -147,6 +153,7 @@ function toCard(row: CardRow): Card {
 /** Columns a client is allowed to write. Reserved §12 columns are absent by design. */
 const WRITABLE_SETTINGS = [
   'target_type',
+  'video_app',
   'remote_entity',
   'media_player_entity',
   'home_first_enabled',
@@ -256,9 +263,9 @@ export class Store {
             poster_url, original_poster_url, season, episode, label,
             player_entity, art_fit, shuffle, repeat, radio_mode, accent_color,
             resume_hint, spine_text, spine_color, spine_text_color,
-            episode_mode, cursor_season, cursor_episode,
+            episode_mode, cursor_season, cursor_episode, video_app,
             created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         input.tag_uid,
@@ -290,6 +297,7 @@ export class Store {
         input.episode_mode ?? 'list',
         input.cursor_season ?? null,
         input.cursor_episode ?? null,
+        input.video_app ?? null,
         now,
         now,
       )
@@ -324,6 +332,7 @@ export class Store {
       'episode_mode',
       'cursor_season',
       'cursor_episode',
+      'video_app',
       'status',
     ]
     const assignments: string[] = []

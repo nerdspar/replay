@@ -9,7 +9,7 @@ This repository is a **Home Assistant add-on repository**. It contains:
 | [`cartridge_player/`](cartridge_player) | The add-on — tag library, metadata search, and playback |
 | [`esphome/`](esphome) | Firmware for the ESP8266 + RC522 reader |
 
-v1 targets **Stremio** content on an **Android TV**, on a fresh HAOS install
+v1 targets **Stremio** or **Nuvio** content on an **Android TV**, on a fresh HAOS install
 belonging to someone who should never have to open the automation editor.
 
 ---
@@ -39,7 +39,7 @@ Requirements:
   the reason, and this cannot be installed there.
 - The [Android TV Remote](https://www.home-assistant.io/integrations/androidtv_remote/)
   integration, already set up for your TV
-- Stremio installed on the TV
+- Stremio or Nuvio installed on the TV
 - Outbound internet access from the add-on (for Cinemeta metadata)
 
 ## 2. Build the reader
@@ -222,6 +222,17 @@ result. **All** shows only a few of each kind, so for a playlist tap
 **Playlists** — or **Albums**, **Artists**, **Tracks** — to see a dozen of just
 that. It searches whatever Music Assistant can reach, so with Spotify set up
 there, Spotify's playlists come up by name like everything else.
+
+**Stremio or Nuvio.** Choose the app video cartridges open under **Settings →
+Players → Video app**. Each cartridge can also pick its own under **Open in**,
+when you set it up or later under **Edit**; left on **Default app**, it follows
+Settings, so switching the house from one app to the other is one change.
+
+Nuvio opens a title's page and no further: it has no link for an episode, so a
+series cartridge opens the show in Nuvio whatever episode it is set to, and
+choosing an episode is skipped when you set one up for Nuvio. Whether
+**Start playing automatically** then lands on Nuvio's Play button is worth
+checking on your own TV.
 
 **Shuffle and repeat.** Each music cartridge has its own **Shuffle** and
 **Repeat** (off, all, or one track) under **Edit** — an album wants its running

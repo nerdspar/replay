@@ -22,6 +22,13 @@ export type MusicContentType =
 
 export type ContentType = VideoContentType | MusicContentType
 
+/**
+ * Which app on the TV a video cartridge opens. Both read the same Cinemeta ids,
+ * so the choice changes only the link that is fired — never the search, the
+ * artwork, or what is stored about the title.
+ */
+export type VideoApp = 'stremio' | 'nuvio'
+
 /** Which device a cartridge reaches. Never inferred from a provider name (§10.1). */
 export type CardKind = 'video' | 'music'
 
@@ -193,6 +200,11 @@ export interface Card {
   spine_text: string | null
   spine_color: string | null
   spine_text_color: string | null
+  /**
+   * Video only. NULL means "whichever app Settings names", which is what lets
+   * every cartridge on the default follow a change of app in one place.
+   */
+  video_app: VideoApp | null
   /** Series only. Movies are always themselves. */
   episode_mode: EpisodeMode
   /**
@@ -220,6 +232,8 @@ export type CardInput = Omit<
 export interface Settings {
   id: 1
   target_type: string
+  /** The app a video cartridge opens unless it names its own. */
+  video_app: VideoApp
   remote_entity: string | null
   media_player_entity: string | null
   home_first_enabled: boolean

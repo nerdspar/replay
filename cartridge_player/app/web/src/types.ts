@@ -55,6 +55,9 @@ export type LedScope = 'cartridge' | 'playback'
 /** Which episode a series cartridge opens when tapped. */
 export type EpisodeMode = 'list' | 'pinned' | 'random' | 'next'
 
+/** The app on the TV a video cartridge opens. Both use the same Cinemeta ids. */
+export type VideoApp = 'stremio' | 'nuvio'
+
 /** How spine label text sits within the strip. */
 export type SpineAlign = 'left' | 'center' | 'right'
 export type ConnectionState = 'connecting' | 'connected' | 'disconnected'
@@ -124,6 +127,8 @@ export interface Card {
   spine_color: string | null
   spine_text_color: string | null
   episode_mode: EpisodeMode
+  /** Null follows the household's app in Settings. */
+  video_app: VideoApp | null
   /** What random/next played last. Not the same as being pinned to it. */
   cursor_season: number | null
   cursor_episode: number | null
@@ -137,6 +142,7 @@ export interface Card {
 export interface Settings {
   id: 1
   target_type: string
+  video_app: VideoApp
   remote_entity: string | null
   media_player_entity: string | null
   home_first_enabled: boolean

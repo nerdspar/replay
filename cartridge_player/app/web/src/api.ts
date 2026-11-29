@@ -8,6 +8,7 @@ import type {
   MetaPreview,
   PendingUid,
   RepeatMode,
+  VideoApp,
   ScanEvent,
   SeatedCartridge,
   Settings,
@@ -69,6 +70,7 @@ export const api = {
     art_fit?: ArtFit | null
     shuffle?: boolean
     repeat?: RepeatMode
+    video_app?: VideoApp | null
     radio_mode?: boolean
     accent_color?: string | null
   }) =>

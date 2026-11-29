@@ -267,8 +267,15 @@ export class StremioProvider implements Provider {
    * pre-assembled, so the format can change without a data migration (§4) —
    * which is exactly why fixing this needed no migration.
    */
-  buildLaunch(card: Card, _settings: Settings): LaunchPayload {
+  buildLaunch(card: Card, settings: Settings): LaunchPayload {
     const id = encodeURIComponent(card.external_id)
+
+    // The cartridge's own app if it names one, otherwise the household's.
+    // Unrecognised values fall through to Stremio, which is what every card
+    // was written for before the choice existed.
+    if ((card.video_app ?? settings.video_app) === 'nuvio') {
+      return this.buildNuvioLaunch(card, id)
+    }
 
     if (card.content_type === 'movie') {
       return { kind: 'uri', value: `stremio:///detail/movie/${id}/${id}` }
@@ -277,6 +284,27 @@ export class StremioProvider implements Provider {
     const pinned = card.season !== null && card.episode !== null
     const videoId = pinned ? `${id}:${card.season}:${card.episode}` : ''
     return { kind: 'uri', value: `stremio:///detail/series/${id}/${videoId}` }
+  }
+
+  /**
+   * Nuvio reads the same Cinemeta ids, so this is a different link to the same
+   * title and nothing else.
+   *
+   *   nuvio://detail/{type}/{id}
+   *
+   * From Nuvio TV's own DeepLinkParser (1.2.0-beta.4). It opens the title's
+   * page and nothing more: there is no form for an episode, and none that
+   * starts playback. So a series opens the show whatever episode the cartridge
+   * is set to — dropping the episode quietly beats a link Nuvio would reject
+   * and open on its home screen instead.
+   *
+   * Not `stremio://`: Nuvio claims that scheme too, but only acts on it for
+   * add-on installs. A Stremio detail link fired at a TV with only Nuvio on it
+   * opens Nuvio's home screen and goes no further.
+   */
+  private buildNuvioLaunch(card: Card, id: string): LaunchPayload {
+    const type = card.content_type === 'movie' ? 'movie' : 'series'
+    return { kind: 'uri', value: `nuvio://detail/${type}/${id}` }
   }
 
   private async getJson<T>(url: string): Promise<T> {

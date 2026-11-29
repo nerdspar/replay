@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.15.0
+
+**Video cartridges can open in Nuvio.** Pick the app under **Settings →
+Players → Video app**, and every cartridge left on the default opens there.
+A cartridge can also name its own app under **Open in** — when you set it up,
+or later under **Edit** — and keeps it whatever Settings says.
+
+The default stays Stremio, so nothing changes until you switch it. Cartridges
+already on the shelf follow the default, so switching it to Nuvio moves them all
+without re-doing any tags.
+
+Nuvio uses the same title ids as Stremio, so search, artwork and every existing
+cartridge carry straight over. Nuvio opens a title's page and nothing more: it
+has no link for an episode, so a series opens the show however the cartridge is
+set, and setting one up for Nuvio skips the episode question. The setting is
+kept, and takes effect again if the cartridge goes back to Stremio.
+
+Why existing cartridges did nothing useful on a Nuvio-only TV: they fire
+`stremio://` links, and Nuvio claims that scheme too but only acts on it to
+install add-ons — so it opened on its home screen.
+
 ## 0.14.0
 
 **Repeat for music cartridges, and defaults for shuffle and repeat.** Each

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiError } from '../api'
 import { Poster } from './Poster'
 import { Sheet } from './Sheet'
+import { VideoAppPicker } from './VideoAppPicker'
+import { useDefaultVideoApp } from '../lib/videoApp'
 import type {
   Card,
   CardKind,
@@ -9,6 +11,7 @@ import type {
   EpisodeMode,
   Meta,
   MetaPreview,
+  VideoApp,
 } from '../types'
 
 const SEARCH_DEBOUNCE_MS = 300
@@ -84,6 +87,9 @@ export function AssignSheet({
   const [stage, setStage] = useState<Stage>('search')
 
   const [label, setLabel] = useState(existing?.label ?? '')
+  const [videoApp, setVideoApp] = useState<VideoApp | null>(existing?.video_app ?? null)
+  const defaultVideoApp = useDefaultVideoApp()
+  const effectiveVideoApp = videoApp ?? defaultVideoApp
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
@@ -142,6 +148,12 @@ export function AssignSheet({
       void save(preview, null, null)
       return
     }
+    // Nuvio can only open the show, so there is nothing to choose between.
+    // Offering episodes it would ignore would be a promise the TV breaks.
+    if (effectiveVideoApp === 'nuvio') {
+      void save(preview, null, null)
+      return
+    }
     setStage('choose-scope')
   }
 
@@ -174,6 +186,7 @@ export function AssignSheet({
         episode,
         episode_mode: episodeMode,
         label: label.trim() === '' ? null : label.trim(),
+        ...(music ? {} : { video_app: videoApp }),
       }
       const card = existing
         ? await api.updateCard(existing.id, payload)
@@ -361,6 +374,10 @@ export function AssignSheet({
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
+
+      {music ? null : (
+        <VideoAppPicker value={videoApp} defaultApp={defaultVideoApp} onChange={setVideoApp} />
+      )}
 
       <label className="field">
         <span>Label (optional)</span>

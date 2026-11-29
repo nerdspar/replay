@@ -3,6 +3,7 @@ import { api, ApiError } from '../api'
 import { EntityPicker } from '../components/EntityPicker'
 import { LightSettings } from '../components/LightSettings'
 import { REPEAT_OPTIONS } from '../lib/repeat'
+import { VIDEO_APPS } from '../lib/videoApp'
 import type {
   EntityOption,
   LedPalette,
@@ -11,6 +12,7 @@ import type {
   RemovalAction,
   RepeatMode,
   Settings,
+  VideoApp,
 } from '../types'
 
 const REMOVAL_OPTIONS: { value: RemovalAction; label: string; hint: string }[] = [
@@ -68,7 +70,7 @@ const TABS: { id: SettingsTab; label: string }[] = [
  * would be to go looking for it.
  */
 const TAB_SETTINGS: Record<SettingsTab, (keyof Settings)[]> = {
-  players: ['remote_entity', 'media_player_entity', 'music_player_entity'],
+  players: ['remote_entity', 'media_player_entity', 'video_app', 'music_player_entity'],
   playback: [
     'home_first_enabled',
     'home_delay_ms',
@@ -148,6 +150,7 @@ export function SettingsPage({ settings, onSaved }: SettingsPageProps) {
     try {
       const saved = await api.saveSettings({
         remote_entity: draft.remote_entity,
+        video_app: draft.video_app,
         media_player_entity: draft.media_player_entity,
         home_first_enabled: draft.home_first_enabled,
         home_delay_ms: draft.home_delay_ms,
@@ -239,6 +242,24 @@ export function SettingsPage({ settings, onSaved }: SettingsPageProps) {
         />
 
         {mediaPlayerWarning ? <p className="hint warn">{mediaPlayerWarning}</p> : null}
+
+        <label className="field">
+          <span>Video app</span>
+          <select
+            value={draft.video_app}
+            onChange={(e) => set('video_app', e.target.value as VideoApp)}
+          >
+            {VIDEO_APPS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <p className="hint">
+            What a video cartridge opens unless it names its own app under Edit.
+            Changing this moves every cartridge on the default at once.
+          </p>
+        </label>
       </div>
 
       <div className="card">

@@ -10,6 +10,8 @@ import { StickerPreview } from './StickerPreview'
 import { SpinePreview } from './SpinePreview'
 import { readableTextColor, spineColors } from '../lib/spine'
 import { REPEAT_OPTIONS } from '../lib/repeat'
+import { useDefaultVideoApp } from '../lib/videoApp'
+import { VideoAppPicker } from './VideoAppPicker'
 import type {
   ArtFit,
   Card,
@@ -17,6 +19,7 @@ import type {
   EpisodeMode,
   RepeatMode,
   SpineAlign,
+  VideoApp,
 } from '../types'
 
 /**
@@ -101,6 +104,8 @@ export function CardSheet({ card, onClose, onChanged }: CardSheetProps) {
   const [player, setPlayer] = useState<string | null>(card.player_entity)
   const [shuffle, setShuffle] = useState(card.shuffle)
   const [repeat, setRepeat] = useState<RepeatMode>(card.repeat ?? 'off')
+  const [videoApp, setVideoApp] = useState<VideoApp | null>(card.video_app ?? null)
+  const defaultVideoApp = useDefaultVideoApp()
   const [radioMode, setRadioMode] = useState(card.radio_mode)
   const [artFit, setArtFit] = useState<ArtFit>(card.art_fit ?? 'crop')
   const [episodeMode, setEpisodeMode] = useState<EpisodeMode>(card.episode_mode ?? 'list')
@@ -209,6 +214,7 @@ export function CardSheet({ card, onClose, onChanged }: CardSheetProps) {
     player !== card.player_entity ||
     shuffle !== card.shuffle ||
     repeat !== (card.repeat ?? 'off') ||
+    videoApp !== (card.video_app ?? null) ||
     radioMode !== card.radio_mode ||
     artFit !== (card.art_fit ?? 'crop') ||
     episodeMode !== (card.episode_mode ?? 'list') ||
@@ -227,6 +233,7 @@ export function CardSheet({ card, onClose, onChanged }: CardSheetProps) {
           // Null rather than '' throughout: it means "follow the artwork", so
           // clearing a field restores the default instead of printing a blank.
           ...(series ? { episode_mode: episodeMode } : {}),
+          ...(music ? {} : { video_app: videoApp }),
           spine_text: spineTextValue.trim() === '' ? null : spineTextValue.trim(),
           spine_color: spineColorValue,
           spine_text_color: spineTextColorValue,
@@ -464,9 +471,21 @@ export function CardSheet({ card, onClose, onChanged }: CardSheetProps) {
         plays. The colour follows the artwork until it is overridden, so most
         cartridges never need this opened at all.
       */}
+      {music ? null : (
+        <div style={{ marginTop: 24 }}>
+          <VideoAppPicker value={videoApp} defaultApp={defaultVideoApp} onChange={setVideoApp} />
+        </div>
+      )}
+
       {series ? (
         <>
           <h3 style={{ fontSize: 15, margin: '24px 0 8px' }}>Which episode</h3>
+          {(videoApp ?? defaultVideoApp) === 'nuvio' ? (
+            <p className="hint warn">
+              Nuvio only opens the show’s page, so this has no effect while the
+              cartridge opens in Nuvio. It is kept for if you switch it back to Stremio.
+            </p>
+          ) : null}
           <div className="radio-list">
             {EPISODE_MODES.map((option) => (
               <label key={option.value}>

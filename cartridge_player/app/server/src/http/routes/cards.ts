@@ -32,6 +32,8 @@ const createBody = z.object({
   art_fit: z.enum(['crop', 'blur', 'color']).nullable().optional(),
   shuffle: z.boolean().optional(),
   repeat: z.enum(['off', 'all', 'one']).optional(),
+  // Null is meaningful: it puts the cartridge back on the household default.
+  video_app: z.enum(['stremio', 'nuvio']).nullable().optional(),
   radio_mode: z.boolean().optional(),
   accent_color: z
     .string()
@@ -98,6 +100,7 @@ export function registerCardRoutes(app: FastifyInstance, ctx: AppContext): void 
         (body.season != null && body.episode != null ? 'pinned' : 'list'),
       cursor_season: body.cursor_season ?? null,
       cursor_episode: body.cursor_episode ?? null,
+      video_app: music ? null : (body.video_app ?? null),
       spine_text: body.spine_text ?? null,
       spine_color: body.spine_color ?? null,
       spine_text_color: body.spine_text_color ?? null,

@@ -22,6 +22,7 @@ export function settings(overrides: Partial<Settings> = {}): Settings {
   return {
     id: 1,
     target_type: 'androidtv',
+    video_app: 'stremio',
     remote_entity: 'remote.living_room_tv',
     media_player_entity: 'media_player.living_room',
     home_first_enabled: true,
@@ -71,6 +72,7 @@ export function card(overrides: Partial<Card> = {}): Card {
     shuffle: false,
     repeat: 'off',
     radio_mode: false,
+    video_app: null,
     created_at: 0,
     updated_at: 0,
     ...overrides,

@@ -1,7 +1,7 @@
 import type { Database } from 'better-sqlite3'
 import { SQL_NORMALIZED_UID } from '../core/uid.js'
 
-export const SCHEMA_VERSION = 13
+export const SCHEMA_VERSION = 14
 
 /**
  * §4. Note the reserved columns on `settings`: they exist so that enabling §12
@@ -342,6 +342,22 @@ ALTER TABLE settings ADD COLUMN music_shuffle_default INTEGER NOT NULL DEFAULT 0
 ALTER TABLE settings ADD COLUMN music_repeat_default TEXT NOT NULL DEFAULT 'off';
 `
 
+/**
+ * Which app a video cartridge opens: Stremio or Nuvio.
+ *
+ * Household default plus a per-cartridge choice, where NULL means "the
+ * default". Most cartridges never pick, so moving the house from one app to
+ * another is one setting rather than re-doing every tag — while a cartridge
+ * deliberately set to an app stays there.
+ *
+ * The default starts as Stremio because that is what every existing cartridge
+ * was written for. No CHECK constraint, for the reason V12 gives.
+ */
+const V14 = `
+ALTER TABLE settings ADD COLUMN video_app TEXT NOT NULL DEFAULT 'stremio';
+ALTER TABLE cards ADD COLUMN video_app TEXT;
+`
+
 export function migrate(db: Database): void {
   const current = db.pragma('user_version', { simple: true }) as number
   if (current < 1) {
@@ -383,6 +399,9 @@ export function migrate(db: Database): void {
   }
   if (current < 13) {
     db.exec(V13)
+  }
+  if (current < 14) {
+    db.exec(V14)
   }
   // Future migrations append here, guarded on `current`.
   db.pragma(`user_version = ${SCHEMA_VERSION}`)
