@@ -26,7 +26,7 @@ describe('MusicAssistantTarget (§6)', () => {
     const { ha, target } = make()
     await target.launch(mediaItem())
 
-    expect(ha.calls[0]).toEqual(
+    expect(ha.calls[0]).toMatchObject(
       {
         domain: 'music_assistant',
         service: 'play_media',
@@ -39,6 +39,16 @@ describe('MusicAssistantTarget (§6)', () => {
         },
       },
     )
+  })
+
+  it('waits longer for play_media than for anything else', async () => {
+    const { ha, target } = make()
+    await target.launch(mediaItem())
+
+    // A big streaming playlist is fetched in full before Home Assistant
+    // answers. Ten seconds turned music that was about to start into an error.
+    expect(ha.calls[0]!.timeoutMs).toBeGreaterThanOrEqual(60_000)
+    expect(ha.calls[1]!.timeoutMs).toBeUndefined()
   })
 
   it('passes radio mode through, so a tag can keep going after the album ends', async () => {

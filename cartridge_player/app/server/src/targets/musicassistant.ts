@@ -11,6 +11,18 @@ export interface MusicAssistantTargetOptions {
   playerEntity: string | null
 }
 
+/**
+ * How long to wait for Music Assistant to start something.
+ *
+ * Home Assistant answers `play_media` only once Music Assistant has built the
+ * whole queue, and for a streaming playlist that means fetching every track
+ * from the service first — a few hundred tracks from Spotify is well past the
+ * ten seconds every other call gets. Waiting longer costs nothing: the call is
+ * running either way, and giving up early only turns music that is about to
+ * start into an error on the reader.
+ */
+const PLAY_MEDIA_TIMEOUT_MS = 60_000
+
 /** §6 — the audio counterpart to AndroidTvTarget. */
 export class MusicAssistantTarget implements Target {
   readonly id = 'music_assistant'
@@ -23,16 +35,21 @@ export class MusicAssistantTarget implements Target {
     }
     const entity = this.requirePlayer('play')
 
-    await this.options.ha.callService('music_assistant', 'play_media', {
-      entity_id: entity,
-      media_id: payload.value,
-      media_type: payload.mediaType,
-      // The cartridge IS what is playing, so it replaces the queue rather than
-      // joining it. Anything else and tapping a tag would do nothing audible
-      // until whatever is already queued finished.
-      enqueue: 'replace',
-      radio_mode: payload.radioMode,
-    })
+    await this.options.ha.callService(
+      'music_assistant',
+      'play_media',
+      {
+        entity_id: entity,
+        media_id: payload.value,
+        media_type: payload.mediaType,
+        // The cartridge IS what is playing, so it replaces the queue rather than
+        // joining it. Anything else and tapping a tag would do nothing audible
+        // until whatever is already queued finished.
+        enqueue: 'replace',
+        radio_mode: payload.radioMode,
+      },
+      { timeoutMs: PLAY_MEDIA_TIMEOUT_MS },
+    )
 
     // After the queue exists, not before: both apply to a queue, and there is
     // none until play_media builds one. The track already starting stays first,

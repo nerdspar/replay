@@ -194,14 +194,25 @@ export class MediaUrlProvider implements Provider {
 
 /** Records Home Assistant service calls instead of making them. */
 export class RecordingHa {
-  readonly calls: { domain: string; service: string; data: Record<string, unknown> }[] = []
+  readonly calls: {
+    domain: string
+    service: string
+    data: Record<string, unknown>
+    timeoutMs?: number
+  }[] = []
 
   async callService(
     domain: string,
     service: string,
     data: Record<string, unknown>,
+    options: { timeoutMs?: number } = {},
   ): Promise<void> {
-    this.calls.push({ domain, service, data })
+    this.calls.push({
+      domain,
+      service,
+      data,
+      ...(options.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
+    })
   }
 }
 

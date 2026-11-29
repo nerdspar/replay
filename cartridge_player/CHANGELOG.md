@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.15.1
+
+**Music cartridges no longer give up after ten seconds.** Starting a playlist
+could fail with "The operation was aborted due to timeout". Home Assistant only
+answers once Music Assistant has built the whole queue, and for a streaming
+playlist that means fetching every track from the service first — a long
+Spotify playlist easily takes longer than the ten seconds every call was given.
+Starting music now waits up to a minute.
+
+When something does take longer than that, the message now says it may still be
+starting, rather than that it failed: giving up waiting never stopped Home
+Assistant from carrying on with it.
+
 ## 0.15.0
 
 **Video cartridges can open in Nuvio.** Pick the app under **Settings →

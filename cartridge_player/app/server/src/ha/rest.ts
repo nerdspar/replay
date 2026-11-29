@@ -16,6 +16,11 @@ export interface EntityOption {
   platform?: string
 }
 
+export interface CallOptions {
+  /** Overrides the client's default, for a service known to answer slowly. */
+  timeoutMs?: number
+}
+
 export interface HomeAssistantRestOptions {
   baseUrl: string
   token: string | null
@@ -42,11 +47,13 @@ export class HomeAssistantRest implements ServiceCaller {
     domain: string,
     service: string,
     data: Record<string, unknown>,
+    options: CallOptions = {},
   ): Promise<void> {
-    await this.request(`/services/${domain}/${service}`, {
-      method: 'POST',
-      body: JSON.stringify(data),
-    })
+    await this.request(
+      `/services/${domain}/${service}`,
+      { method: 'POST', body: JSON.stringify(data) },
+      options.timeoutMs,
+    )
   }
 
   /**
@@ -115,7 +122,11 @@ export class HomeAssistantRest implements ServiceCaller {
     return { remotes: pick('remote'), mediaPlayers: pick('media_player') }
   }
 
-  private async request(path: string, init: RequestInit): Promise<unknown> {
+  private async request(
+    path: string,
+    init: RequestInit,
+    timeoutMs: number = this.timeoutMs,
+  ): Promise<unknown> {
     if (!this.options.token) {
       throw new HomeAssistantError(
         'No SUPERVISOR_TOKEN in the environment — is this running as a Home Assistant add-on?',
@@ -131,9 +142,17 @@ export class HomeAssistantRest implements ServiceCaller {
           'content-type': 'application/json',
           ...(init.headers ?? {}),
         },
-        signal: AbortSignal.timeout(this.timeoutMs),
+        signal: AbortSignal.timeout(timeoutMs),
       })
     } catch (error) {
+      // Giving up on the answer does not cancel the call: Home Assistant carries
+      // on with it. Saying "failed" would be wrong half the time.
+      if ((error as Error).name === 'TimeoutError') {
+        throw new HomeAssistantError(
+          `Home Assistant had not finished ${path} after ${Math.round(timeoutMs / 1000)} seconds. ` +
+            'It may still be working on it.',
+        )
+      }
       throw new HomeAssistantError(`request to ${path} failed: ${(error as Error).message}`)
     }
 

@@ -2,7 +2,12 @@ import { TargetNotConfiguredError, UnsupportedPayloadError } from '../errors.js'
 import type { LaunchPayload, Target, TargetKey } from '../types.js'
 
 export interface ServiceCaller {
-  callService(domain: string, service: string, data: Record<string, unknown>): Promise<void>
+  callService(
+    domain: string,
+    service: string,
+    data: Record<string, unknown>,
+    options?: { timeoutMs?: number },
+  ): Promise<void>
 }
 
 /** §6.1 — the abstract keys mapped into Android TV's own vocabulary. */
